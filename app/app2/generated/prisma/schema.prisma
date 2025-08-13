@@ -1,0 +1,16 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  UserId     Int    @id @default(autoincrement())
+  UserName   String @db.VarChar(100)
+  Password   String @db.VarChar(100)
+  UserMobile String @db.VarChar(100)
+}
