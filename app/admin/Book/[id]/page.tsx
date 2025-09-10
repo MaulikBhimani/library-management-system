@@ -1,6 +1,6 @@
 import React from 'react'
 // import { PrismaClient } from '../../generated/prisma';
-import {  PrismaClient } from '@/app/generated/prisma'
+import { PrismaClient } from '@prisma/client'
 
 import Link from 'next/link';
 

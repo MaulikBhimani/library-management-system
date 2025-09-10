@@ -1,6 +1,6 @@
 // app/admin/edit/[id]/page.tsx
 import { UseractionEdit } from '@/app/action/UseractionDelete';
-import { PrismaClient } from '@/app/generated/prisma';
+import { PrismaClient } from '@prisma/client';
 import { redirect } from 'next/navigation';
 
 const prisma = new PrismaClient();
@@ -23,21 +23,10 @@ export default async function EditBook({ params }: { params: { id: string } }) {
         <div className="card shadow-sm border-0">
           <div className="card-body p-4">
             <h3 className="fw-bold mb-4 text-center">✏ Edit Book</h3>
-
             <form action={UseractionEdit}>
               <div className="mb-3">
-                {/* <input
-                  type="hidden"
-                  value={id}
-                  name="ItemId"
-                  defaultValue={book.ItemId}
-                  className="form-control"
-                /> */}
-
                 <input type="hidden" id="ItemID" name='ItemID' value={id} className="form-control" />
-              </div>
-
-              
+              </div>              
               <div className="mb-3">
                 <label className="form-label">Book Title</label>
                 <input

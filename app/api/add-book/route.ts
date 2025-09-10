@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@/app/generated/prisma";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "All fields are required." }, { status: 400 });
     }
 
-    // 1️⃣ Insert into items table
+    // Insert into items table
     const newItem = await prisma.items.create({
       data: {
         ItemTitle,
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       },
     });
 
-    // 2️⃣ Insert multiple copies in item_tran table
+    // Insert multiple copies in item_tran table
     const copies = Array.from({ length: ItemQuantity }).map(() => ({
       ItemID: newItem.ItemId,
       IsAvailable: true,

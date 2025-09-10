@@ -1,190 +1,94 @@
 import Link from "next/link";
 import React from "react";
-import { PrismaClient } from "@/app/generated/prisma";
-import DeleteButton from "@/app/ui/DeleteButton";
+import { PrismaClient } from "@prisma/client";
 
-// import {  PrismaClient } from '../generated/prisma'
-// import DeleteButton from '../ui/DeleteButton';
+const prisma = new PrismaClient();
 
-async function AdminDeshbord() {
-  const prisma = new PrismaClient();
-  const data = await prisma.items.findMany();
-  const studentdata = await prisma.users.findMany();
-  const roaltdata = await prisma.user_types.findMany();
+export default async function AdminDashboard() {
+  const totalBooks = await prisma.items.count();
+  const totalUsers = await prisma.users.count();
+  const activeBorrowings = await prisma.borrowings.count({ where: { IsReturned: false } });
+  const totalBorrowings = await prisma.borrowings.count();
 
   return (
-    <>
-      <div className="container py-4">
-        <div className="row g-3 mb-4">
-          <div className="col-6 col-sm-4 col-md-2">
-            <div className="card text-center">
-              <div className="card-body p-2">
-                <p className="text-muted small mb-1">Total Books</p>
-                <h5 className="fw-bold mb-0">1240</h5>
-              </div>
-            </div>
-          </div>
-          <div className="col-6 col-sm-4 col-md-2">
-            <div className="card text-center">
-              <div className="card-body p-2">
-                <p className="text-muted small mb-1">Borrowed Today</p>
-                <h5 className="fw-bold mb-0">42</h5>
-              </div>
-            </div>
-          </div>
-          <div className="col-6 col-sm-4 col-md-2">
-            <div className="card text-center">
-              <div className="card-body p-2">
-                <p className="text-muted small mb-1">Returned</p>
-                <h5 className="fw-bold mb-0">39</h5>
-              </div>
-            </div>
-          </div>
-          <div className="col-6 col-sm-4 col-md-2">
-            <div className="card text-center">
-              <div className="card-body p-2">
-                <p className="text-muted small mb-1">Overdue</p>
-                <h5 className="fw-bold mb-0 text-danger">5</h5>
-              </div>
-            </div>
-          </div>
-          <div className="col-6 col-sm-4 col-md-2">
-            <div className="card text-center">
-              <div className="card-body p-2">
-                <p className="text-muted small mb-1">New Users</p>
-                <h5 className="fw-bold mb-0">12</h5>
-              </div>
-            </div>
-          </div>
-          <div className="col-6 col-sm-4 col-md-2">
-            <div className="card text-center">
-              <div className="card-body p-2">
-                <p className="text-muted small mb-1">
-                  <button>
-                    <Link href="/admin/add/">Add Book</Link>
-                    <br />
-                  </button>
-                </p>
-                <p className="text-muted small mb-1"></p>
-              </div>
+    <div>
+      <h2 className="mb-4">📊 Admin Dashboard</h2>
+      
+      {/* Stats Cards */}
+      <div className="row g-3 mb-4">
+        <div className="col-md-3">
+          <div className="card bg-primary text-white">
+            <div className="card-body text-center">
+              <h3>{totalBooks}</h3>
+              <p className="mb-0">Total Books</p>
             </div>
           </div>
         </div>
-
-        {/* <div className="row g-3 mb-4">
-    <div className="col-md-6">
-      <div className="card h-100">
-        <div className="card-header small text-muted">student</div>
-        <div className="card-body">
-          <div className="text-center text-muted">[Chart Placeholder]</div>
+        <div className="col-md-3">
+          <div className="card bg-success text-white">
+            <div className="card-body text-center">
+              <h3>{totalUsers}</h3>
+              <p className="mb-0">Total Users</p>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-    <div className="col-md-6">
-      <div className="card h-100">
-        <div className="card-header small text-muted">Active Borrowers</div>
-        <div className="card-body">
-          <div className="text-center text-muted">[Chart Placeholder]</div>
+        <div className="col-md-3">
+          <div className="card bg-warning text-white">
+            <div className="card-body text-center">
+              <h3>{activeBorrowings}</h3>
+              <p className="mb-0">Active Borrowings</p>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </div> */}
-
-        <div className="row g-3">
-          <div className="col-12">
-            <div className="card">
-              <div className="card-header">Studnet List</div>
-              <div className="table-responsive">
-                <table className="table table-bordered mb-0 text-center align-middle">
-                  <thead className="table-light">
-                    <tr>
-                      <th>Studnet Name </th>
-                      <th>Email</th>
-                      <th>Roal</th>
-                      <th>Borrow</th>
-                      {/* <th>ItemType</th> */}
-                      {/* <th>ItemPrice</th> */}
-                      {/* <th>ItemDescription</th> */}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {studentdata.map((user: any) => {
-                      
-                      const role = roaltdata.find(
-                        (r: any) => r.UserTypeID === user.UserTypeID
-                      );
-
-                      let roleName = "No Role";
-                      if (role) {
-                        if (role.IsAdmin === true) roleName = "Admin";
-                        else if (role.IsStudent === true) roleName = "Student";
-                        else if (role.IsLibrarian === true)
-                          roleName = "Librarian";
-                      }
-
-                      return (
-                        <tr key={user.UserId}>
-                          <td>{user.UserName}</td>
-                          <td>{user.UserEmail}</td>
-                          <td>{roleName}</td>
-                          <td></td>
-                          <td>
-                            <DeleteButton id={parseInt(user.UserId)} />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-
-                </table>
-              </div>
+        <div className="col-md-3">
+          <div className="card bg-info text-white">
+            <div className="card-body text-center">
+              <h3>{totalBorrowings}</h3>
+              <p className="mb-0">Total Borrowings</p>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Quick Actions */}
       <div className="row g-3">
-        <div className="col-12">
-          <div className="card">
-            <div className="card-header">Book List</div>
-            <div className="table-responsive">
-              <table className="table table-bordered mb-0 text-center align-middle">
-                <thead className="table-light">
-                  <tr>
-                    <th>ItemId </th>
-                    <th>ItemTitle</th>
-                    <th>ItemAuthor</th>
-                    <th>ItemType</th>
-                    <th>ItemPrice</th>
-                    <th>ItemDescription</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.map((i: any) => (
-                    <tr key={i.ItemId}>
-                      <td>{i.ItemId}</td>
-                      <td>{i.ItemTitle}</td>
-                      <td>{i.ItemAuthor}</td>
-                      <td>{i.ItemType}</td>
-                      <td>{i.ItemPrice}</td>
-                      <td>{i.ItemDescription}</td>
-                      <td>
-                        <DeleteButton id={parseInt(i.ItemId)} />
-                      </td>
-                      <td>
-                        <Link href={"/admin/edit/" + i.ItemId}>Edit</Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <div className="col-md-3">
+          <Link href="/admin/books" className="card text-decoration-none">
+            <div className="card-body text-center">
+              <h1>📚</h1>
+              <h5>Manage Books</h5>
+              <p className="text-muted">Add, edit, delete books</p>
             </div>
-          </div>
+          </Link>
+        </div>
+        <div className="col-md-3">
+          <Link href="/admin/borrowings" className="card text-decoration-none">
+            <div className="card-body text-center">
+              <h1>📋</h1>
+              <h5>Borrowings</h5>
+              <p className="text-muted">Manage borrow/return</p>
+            </div>
+          </Link>
+        </div>
+        <div className="col-md-3">
+          <Link href="/admin/users" className="card text-decoration-none">
+            <div className="card-body text-center">
+              <h1>👥</h1>
+              <h5>Manage Users</h5>
+              <p className="text-muted">View all users</p>
+            </div>
+          </Link>
+        </div>
+        <div className="col-md-3">
+          <Link href="/admin/add" className="card text-decoration-none">
+            <div className="card-body text-center">
+              <h1>➕</h1>
+              <h5>Add Book</h5>
+              <p className="text-muted">Add new book</p>
+            </div>
+          </Link>
         </div>
       </div>
-
-    </>
+    </div>
   );
 }
-
-export default AdminDeshbord;

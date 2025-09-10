@@ -6,7 +6,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../app/generated/prisma"
 }
 
 datasource db {
@@ -39,8 +38,11 @@ model items {
   ItemPrice       String      @db.VarChar(100)
   ItemDescription String      @db.VarChar(200)
   ItemQuantity    String      @db.VarChar(100)
+  ItemPicture     String?     @db.VarChar(500) // stores image URL
   item_tran       item_tran[]
+  borrowings      borrowings[]
 }
+
 
 model patron {
   PatronID               Int          @id @default(autoincrement())
@@ -78,7 +80,23 @@ model users {
   UserTypeID   Int
   patron       patron[]
   user_types   user_types @relation(fields: [UserTypeID], references: [UserTypeID], onDelete: Cascade, map: "test")
+  borrowings   borrowings[]
 
   @@index([UserTypeID], map: "test")
+}
+
+model borrowings {
+  BorrowID     Int      @id @default(autoincrement())
+  BookID       Int
+  UserID       Int
+  BorrowDate   DateTime @default(now())
+  ReturnDate   DateTime?
+  IsReturned   Boolean  @default(false)
+  
+  book         items    @relation(fields: [BookID], references: [ItemId], onDelete: Cascade)
+  user         users    @relation(fields: [UserID], references: [UserId], onDelete: Cascade)
+  
+  @@index([BookID])
+  @@index([UserID])
 }
 

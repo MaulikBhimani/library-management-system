@@ -1,73 +1,6 @@
+'use server';
 
-// "use server";
-
-// import { PrismaClient } from "@/app/generated/prisma";
-// import bcrypt from "bcryptjs";
-// import { cookies } from "next/headers";
-// import { redirect } from "next/navigation";
-
-// const prisma = new PrismaClient();
-
-// // ✅ SIGNUP ACTION
-// export async function signupAction(formData: FormData) {
-
-//   const name = formData.get("name") as string;
-//   const email = formData.get("email") as string;
-//   const password = formData.get("password") as string;
-//   const role = formData.get("UserTypeName") as string;
-
-//   if (!name || !email || !password || !role) {
-//     throw new Error("All fields are required.");
-//   }
-
-//   const hashedPassword = await bcrypt.hash(password, 10);
-
-//   let userType = await prisma.user_types.findFirst({
-//     where: { UserTypeName: role },
-//   });
-
-//   if (!userType) {
-//     userType = await prisma.user_types.create({
-//       data: {
-//         UserTypeName: role,
-//         IsAdmin: role === "Admin",
-//         IsLibrarian: role === "Librarian",
-//         IsStudent: role === "Student",
-//       },
-//     });
-//   }
-
-//   await prisma.users.create({
-//     data: {
-//       UserName: name,
-//       UserEmail: email,
-//       UserPassword: hashedPassword,
-//       UserTypeID: userType.UserTypeID,
-//     },
-//   });
-
-//   await prisma.patron.create({
-//       data: {
-//         PatronFirstName: userName,        // Empty for now
-//         PatronMiddleName: "",
-//         PatronLastName: "",
-//         PatronDepartment: "",
-//         PatronSemester: 0,
-//         PatronRollNo: 0,
-//         PatronEnrollmentNumber: "",
-//         PatronImage: "",
-//         UserID: users.UserId,        // Link to the created user
-//       },
-//     });
-
-  
-
-//   redirect("/login");
-// }
-
-"use server";
-
-import { PrismaClient } from "@/app/generated/prisma";
+import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -107,7 +40,7 @@ export async function signupAction(formData: FormData) {
     });
   }
 
-  // ✅ Use transaction
+  //  Use transaction
   await prisma.$transaction(async (tx) => {
     const newUser = await tx.users.create({
       data: {
@@ -118,26 +51,29 @@ export async function signupAction(formData: FormData) {
       },
     });
 
-    await tx.patron.create({
-      data: {
-        PatronFirstName: newUser.UserName, // ✅ use UserName
-        PatronMiddleName: "",
-        PatronLastName: "",
-        PatronDepartment: "",
-        PatronSemester: 0,
-        PatronRollNo: 0,
-        PatronEnrollmentNumber: "",
-        PatronImage: "",
-        UserID: newUser.UserId, // ✅ link user
-      },
-    });
+    // Only create patron for students
+    if (role === "Student") {
+      await tx.patron.create({
+        data: {
+          PatronFirstName: newUser.UserName,
+          PatronMiddleName: "",
+          PatronLastName: "",
+          PatronDepartment: "",
+          PatronSemester: 1,
+          PatronRollNo: 0,
+          PatronEnrollmentNumber: `ENR${Date.now()}`,
+          PatronImage: "",
+          UserID: newUser.UserId,
+        },
+      });
+    }
   });
 
-  redirect("/login");
+  redirect("/login?success=Account created successfully! Please login.");
 }
 
 
-// ✅ LOGIN ACTION
+// LOGIN ACTION
 export async function loginAction(formData: FormData) {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
@@ -149,7 +85,10 @@ export async function loginAction(formData: FormData) {
     include: { user_types: true },
   });
 
-  if (!user) throw new Error("User not found");
+  if (!user) {
+    // Redirect to signup if user doesn't exist
+    redirect("/signup?email=" + encodeURIComponent(email));
+  }
 
   const isMatch = await bcrypt.compare(password, user.UserPassword);
   if (!isMatch) throw new Error("Invalid password");
@@ -158,6 +97,6 @@ export async function loginAction(formData: FormData) {
 
   if (user.user_types.IsAdmin) redirect("/admin");
   if (user.user_types.IsLibrarian) redirect("/librarian");
-  redirect("/student");
+  redirect("/dashboard");
 }
 
